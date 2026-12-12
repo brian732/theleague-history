@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261117-leaderboard">
+<link rel="stylesheet" href="styles.css?v=20261212-club">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
 </head>
 <body>
@@ -18,34 +18,41 @@
 <header class="masthead">
   <div class="wrap mast-inner">
     <div class="mast-id">
-      <div class="crest" aria-hidden="true">🏆</div>
+      <div class="crest" aria-hidden="true">TL</div>
       <div>
         <h1 id="league-name">The League</h1>
         <p class="est" id="league-est">est. 2020</p>
       </div>
     </div>
+    <div class="mast-actions"><button id="sectionsToggle" type="button" aria-controls="tabs" aria-expanded="false">Sections <span aria-hidden="true">▾</span></button>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle colour theme" title="Toggle light / dark">
       <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
         <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/>
         <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>
       </svg>
     </button>
+    </div>
   </div>
-  <nav class="tabs wrap" id="tabs" aria-label="Sections">
+</header>
+<div class="club-layout">
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <div class="nav-group"><p>League</p>
     <button data-tab="now"      class="active">This Season</button>
     <button data-tab="trophies">Trophy Case</button>
     <button data-tab="alltime">All-Time</button>
     <button data-tab="owners">Owners</button>
-    <button data-tab="commissioner-history">Commissioner History</button>
+    </div><div class="nav-group"><p>Archives</p>
     <button data-tab="seasons">Seasons</button>
     <button data-tab="records">Record Book</button>
     <button data-tab="players">Roster History</button>
     <button data-tab="trade-leaderboard">TRADE LEADERBOARD</button>
+    </div><div class="nav-group"><p>Clubhouse</p>
+    <button data-tab="commissioner-history">Commissioner History</button>
     <button data-tab="rules">Rulebook</button>
     <button data-tab="settings">My view</button>
     <button data-tab="commissioner">Commissioner’s desk</button>
+    </div>
   </nav>
-</header>
 
 <main id="main" class="wrap">
 
@@ -120,8 +127,7 @@
 
   <!-- OWNERS -->
   <section id="tab-owners" class="tab">
-    <h2>Owners</h2>
-    <p class="lede">The esteemed owners of The League's franchises.</p>
+    <div class="directory-head"><h2>Owners</h2><span id="ownerCount"></span></div>
     <div id="ownerGrid" class="owner-grid"></div>
     <h3 class="sub">Former &amp; Honorary</h3>
     <div id="formerList" class="former"></div>
@@ -225,6 +231,7 @@
     </details>
   </section>
 </main>
+</div>
 
 <footer class="wrap">
   <p id="footNote"></p>
@@ -236,6 +243,6 @@
 <script src="editor.js?v=20261117-leaderboard"></script>
 <script src="player-history-model.js?v=20261117-leaderboard"></script>
 <script src="player-history.js?v=20261117-leaderboard"></script>
-<script src="app.js?v=20261117-leaderboard"></script>
+<script src="app.js?v=20261212-club"></script>
 </body>
 </html>

@@ -449,20 +449,25 @@ function renderGridHistory() {
    OWNERS
    ============================================================ */
 function renderOwnersShell() {
-  $('#ownerGrid').innerHTML = DATA.owners.map(o => `
-    <article class="owner" data-team="${esc(o.team)}">
-      <div class="top">
-        <div>
-          ${typeof ownerAvatar === 'function' ? ownerAvatar(o, true) : ''}<h4>${esc(o.name)}</h4>
-          <div class="team">${esc(o.displayTeam || o.team)}</div>
-          <div class="role">${esc(o.role)}</div>
-        </div>
-        <div class="rings" data-rings></div>
+  $('#ownerCount').textContent = DATA.owners.length + ' franchises';
+  const directoryColors = ['#d4aa5e', '#74a1c0', '#ae85b9', '#77a99a', '#c48971'];
+  $('#ownerGrid').innerHTML = DATA.owners.map((o, index) => `
+    <article class="owner" data-team="${esc(o.team)}" style="--club-color:${safeColor(PREFERENCES.colors[o.sleeperUserId] || o.color || directoryColors[index % directoryColors.length])}">
+      <div class="owner-banner">
+        ${ownerAvatar(o, true)}
+        <span class="rings" data-rings></span>
       </div>
-      <p class="school">${esc(o.school)}</p>
-      <p class="bio">${esc(o.bio)}</p>
-      ${o.hobbies ? `<div class="hob">${o.hobbies.map(h => `<em>${esc(h)}</em>`).join('')}</div>` : ''}
+      <div class="owner-identity">
+        <h3>${esc(o.name)}</h3>
+        <div class="team">${esc(o.displayTeam || o.team)}</div>
+      </div>
       <div class="rec" data-rec><span>Loading record…</span></div>
+      <details class="owner-profile"><summary>Owner profile</summary>
+        <div class="role">${esc(o.role)}</div>
+        <p class="school">${esc(o.school)}</p>
+        <p class="bio">${esc(o.bio)}</p>
+        ${o.hobbies?.length ? `<div class="hob">${o.hobbies.map(h => `<em>${esc(h)}</em>`).join('')}</div>` : ''}
+      </details>
     </article>`).join('');
 
   $('#formerList').innerHTML = (DATA.formerOwners || [])
@@ -636,8 +641,31 @@ function renderFooter() {
    UI PLUMBING
    ============================================================ */
 function initTabs() {
+  const toggle = $('#sectionsToggle');
+  const nav = $('#tabs');
+  const setMenu = open => {
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('menu-open', open);
+  };
+  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('menu-open')));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('menu-open')) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target) && !toggle.contains(event.target)) setMenu(false);
+  });
   const go = name => {
-    $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    if (nav.classList.contains('menu-open')) toggle.focus();
+    setMenu(false);
+    $$('#tabs button').forEach(button => {
+      const current = button.dataset.tab === name;
+      button.classList.toggle('active', current);
+      if (current) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
     $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
     window.scrollTo({ top: 0, behavior: 'instant' });
