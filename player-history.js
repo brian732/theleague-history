@@ -106,14 +106,17 @@
     const dealCount=new Set(rows.flatMap(o=>o.deals.map(d=>d.id))).size;
     find('tradeLeaderboardResults').textContent=`${rows.length} owners · ${dealCount} recorded completed deals · most to least · select an owner for details${dealCount?'':'. No completed deal details are available for this season; this does not mean no trades occurred.'}`;
     const list=find('tradeLeaderboardList');
-    list.innerHTML=rows.map((row,i)=>{
+    const query=find('tradeOwnerSearch').value.trim().toLowerCase();
+    const matches=rows.filter(row=>[owner(row.id).name,owner(row.id).team].some(value=>value.toLowerCase().includes(query)));
+    list.innerHTML=matches.map((row,i)=>{
       const o=owner(row.id);
       return `<details class="player-history-record" data-owner-index="${i}"><summary><span class="player-history-rank">${row.rank}</span><span class="player-history-name">${escape(o.name)}<span>${escape(o.team)}</span></span><span class="player-history-count"><b>${row.tradeCount}</b> ${row.tradeCount===1?'trade':'trades'}</span><span class="player-history-chevron" aria-hidden="true">+</span></summary><div class="player-history-body"></div></details>`;
     }).join('');
+    if(!matches.length)list.textContent='No matching owners.';
     list.querySelectorAll('details').forEach((detail,i)=>detail.addEventListener('toggle',()=>{
       if(!detail.open||detail.dataset.loaded)return;
       detail.dataset.loaded='true';
-      detail.querySelector('.player-history-body').innerHTML=`<div class="player-history-detail"><p class="tiny">Completed deals · newest first</p>${rows[i].deals.map(deal=>{
+      detail.querySelector('.player-history-body').innerHTML=`<div class="player-history-detail"><p class="tiny">Completed deals · newest first</p>${matches[i].deals.map(deal=>{
         const participants=[...new Set(deal.transfers.flatMap(a=>[a.fromOwnerId,a.toOwnerId]))];
         const when=deal.date?date(deal.date):`${deal.year} · ${deal.source==='ESPN'?'ESPN period':'Week'} ${deal.period||'unknown'}`;
         return `<article class="player-trade-card"><header><h4>${escape(when)}</h4><span class="pill gray">${escape(deal.source)}</span></header><p class="player-trade-path">${participants.map(id=>escape(owner(id).name)).join(' ↔ ')}</p>${dealSidesMarkup(deal,{id:null})}</article>`;
@@ -129,6 +132,7 @@
     find('tradeLeaderboardStatus').textContent=find('playerHistoryStatus').textContent.replace('Roster history snapshot:','Trade history snapshot:');
     leaderboardResults();
   };
+  find('tradeOwnerSearch').addEventListener('input',leaderboardResults);
   find('tradeLeaderboardSeason').addEventListener('change',leaderboardResults);
   find('playerHistoryFilters').addEventListener('submit',e=>e.preventDefault());
   find('playerHistorySearch').addEventListener('input',()=>{limit=50;results();});

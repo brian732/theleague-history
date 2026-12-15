@@ -97,6 +97,7 @@ async function getJSON(url) {
   renderOwnerRecords();
   renderSeason(currentSeasonYear());
   await loadHeadToHead();
+  renderSeason(Number($('#yearNav button.active')?.dataset.year) || currentSeasonYear());
   if (typeof loadPlayoffHistory === 'function') await loadPlayoffHistory();
   if (typeof initExplorer === 'function') initExplorer();
   renderAllTime();
@@ -249,6 +250,8 @@ function renderLive() {
   const yr = CURRENT ? +CURRENT.season : currentSeasonYear();
   const s = SEASONS[yr];
   $('#nowTitle').textContent = `${yr} Standings`;
+  const week = CURRENT?.settings?.leg;
+  if (week) $('#nowWeek').textContent = `Week ${week}`;
 
   if (!s) { $('#nowStandings').innerHTML = '<p class="loading">No data for this season yet.</p>'; return; }
 
@@ -334,10 +337,11 @@ function renderTrophies() {
       </div>`;
     }
     const owner = DATA.owners.find(o => normLabel(o.team) === normLabel(canonicalTeamFor(s.champion)));
+    const record = SEASONS[s.year]?.standings.find(row => row.sleeperUserId && row.sleeperUserId === owner?.sleeperUserId);
     return `<div class="trophy">
       <div class="yr">${s.year}</div>
       <div class="champ">${esc(s.champion)}</div>
-      <div class="who">${esc(owner ? owner.name : '')}</div>
+      <div class="who">${esc(owner ? owner.name : '')}${record ? ` · ${record.w}–${record.l}${record.t ? `–${record.t}` : ''}` : ''}</div>
       ${s.runnerUp ? `<div class="beat">def. ${esc(s.runnerUp)}</div>` : ''}
     </div>`;
   }).join('');
@@ -358,15 +362,19 @@ function renderTrophies() {
   $('#champTable').innerHTML = tallyTable(
     Object.entries(champ).sort((a, b) => b[1].w - a[1].w || b[1].a - a[1].a),
     ['Franchise', 'Titles', 'Appearances'],
-    ([t, v]) => [teamCell(t), v.w ? '🏆'.repeat(v.w) + ` ${v.w}` : '0', v.a]
+    ([t, v]) => [teamCell(t), v.w ? '🏆'.repeat(v.w) + ` ${v.w}` : '0', appearanceBar(v.a, seasons.length)]
   );
 
   const allTeams = DATA.owners.map(o => o.team);
   $('#playoffTable').innerHTML = tallyTable(
     allTeams.map(t => [t, playoff[t] || 0]).sort((a, b) => b[1] - a[1]),
     ['Franchise', 'Playoff Berths'],
-    ([t, n]) => [teamCell(t), n]
+    ([t, n]) => [teamCell(t), appearanceBar(n, seasons.length)]
   );
+}
+
+function appearanceBar(count, seasons) {
+  return `<span class="appearance-bar"><meter aria-label="Appearances" min="0" max="${seasons}" value="${count}"></meter>${count}</span>`;
 }
 
 function teamCell(team) {
@@ -478,6 +486,7 @@ function renderOwnersShell() {
       <div class="owner-identity">
         <h3>${esc(o.name)}</h3>
         <div class="team">${esc(o.displayTeam || o.team)}</div>
+        <span class="tiny">Active since ${o.name === 'Guha Sundaram' ? 2021 : DATA.league.established}</span>
       </div>
       <div class="rec" data-rec><span>Loading record…</span></div>
       <details class="owner-profile"><summary>Owner profile</summary>
@@ -532,7 +541,18 @@ function renderSeason(year) {
   if (!s) return;
 
   const live = SEASONS[year];
+  const leader = live?.standings?.[0];
+  const historic = ESPN_HISTORY?.seasons.find(season => season.year === year);
+  const scores = historic
+    ? historic.weeklyScores.map(row => ({points:row.points, week:row.week, owner:historic.teams.find(team => team.teamId === row.teamId)?.ownerName}))
+    : HEAD_TO_HEAD.filter(game => game.year === year).flatMap(game => [
+        {points:game.ap, week:game.week, owner:OWNER_BY_SLEEPER[game.a]?.name},
+        {points:game.bp, week:game.week, owner:OWNER_BY_SLEEPER[game.b]?.name}
+      ]);
+  const high = scores.reduce((best,row) => !best || row.points > best.points ? row : best, null);
   const slots = [
+    [s.inProgress ? 'Standings leader' : 'Regular-season winner', leader?.team, ''],
+    ['Regular-season high score', high ? `${fmt(high.points / 100)} · ${high.owner} · Week ${high.week}` : '', ''],
     ['Champion', s.champion, 'win'],
     ['Runner-up', s.runnerUp, ''],
     ['3rd', s.third, ''],
@@ -646,6 +666,7 @@ function renderRules() {
   });
 
   $('#rulesBody').innerHTML = html;
+  buildRuleIndex();
 }
 
 function renderFooter() {
@@ -664,7 +685,18 @@ function initTabs() {
   const setMenu = open => {
     toggle.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('menu-open', open);
+    $('#navScrim').hidden = !open;
+    if (open) nav.querySelector('[aria-current=page]')?.focus();
   };
+  const dismiss = () => { setMenu(false); toggle.focus(); };
+  $('#navScrim').onclick = dismiss;
+  nav.querySelector('.sheet-close').onclick = dismiss;
+  nav.addEventListener('keydown', event => {
+    if (!nav.classList.contains('menu-open') || event.key !== 'Tab') return;
+    const buttons = [...nav.querySelectorAll('button')].filter(button => button.offsetWidth);
+    if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons.at(-1).focus(); }
+    else if (!event.shiftKey && document.activeElement === buttons.at(-1)) { event.preventDefault(); buttons[0].focus(); }
+  });
   toggle.addEventListener('click', () => setMenu(!nav.classList.contains('menu-open')));
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && nav.classList.contains('menu-open')) {
@@ -684,6 +716,12 @@ function initTabs() {
       if (current) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
+    const groups = nav.querySelectorAll('.nav-group');
+    groups.forEach((group, i) => {
+      const active = !!group.querySelector('[aria-current=page]');
+      group.classList.toggle('selected-group', active);
+      nav.querySelector('[data-group="' + i + '"]').setAttribute('aria-pressed', String(active));
+    });
     $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -691,12 +729,19 @@ function initTabs() {
     if(name==='trade-leaderboard' && typeof window.loadTradeLeaderboard==='function') window.loadTradeLeaderboard();
   };
   $('#tabs').addEventListener('click', e => {
+    const group = e.target.closest('[data-group]');
+    if (group) go(nav.querySelectorAll('.nav-group')[Number(group.dataset.group)].querySelector('[data-tab]').dataset.tab);
     const b = e.target.closest('button[data-tab]');
     if (b) go(b.dataset.tab);
   });
   window.switchLeagueTab = go;
   const h = location.hash.slice(1);
   if (h && $('#tab-' + h)) go(h);
+  else {
+    nav.querySelector('.nav-group').classList.add('selected-group');
+    nav.querySelector('[data-group]').setAttribute('aria-pressed','true');
+    nav.querySelector('.active').setAttribute('aria-current','page');
+  }
   window.addEventListener('hashchange', () => {
     const n = location.hash.slice(1);
     if (n && $('#tab-' + n)) go(n);
@@ -824,7 +869,9 @@ function renderHeadToHead() {
     <tbody>${owners.map(o => `<tr><th scope="row">${esc(o.name)}</th>${owners.map(other => {
       if (o === other) return '<td class="num h2h-self" aria-label="Same owner">—</td>';
       const r = headToHeadRecord(o.sleeperUserId, other.sleeperUserId);
-      return `<td class="num ${r.w > r.l ? 'h2h-winning' : ''}" title="${esc(o.name)} vs ${esc(other.name)}">${recordLabel(r)}</td>`;
+      const games = r.w + r.l + r.t;
+      const heat = games ? Math.round(32 * (r.w + r.t / 2) / games) : 0;
+      return `<td style="--heat:${heat}%" class="num ${r.w > r.l ? 'h2h-winning' : ''}" title="${esc(o.name)} vs ${esc(other.name)} · ${r.w} wins, ${r.l} losses, ${r.t} ties">${recordLabel(r)}</td>`;
     }).join('')}<td class="num">${recordLabel(headToHeadTotal(o.sleeperUserId))}</td></tr>`).join('')}</tbody></table></div>`;
   const selectedOwner = $('#h2hOwner').value;
   $('#h2hOwner').innerHTML = owners.map(o => `<option value="${esc(o.sleeperUserId)}">${esc(o.name)}</option>`).join('');

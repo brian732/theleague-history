@@ -1,6 +1,6 @@
 let PREFERENCES = {favorite:'',home:'now',density:'detailed',theme:'system',accent:'gold',colors:{}};
 let LEGACY_LOCAL_PHOTOS = {};
-const ACCENTS = {gold:{dark:'#e3b23c',light:'#92610b'},blue:{dark:'#7db8ff',light:'#1757a8'},green:{dark:'#73d6a2',light:'#16633d'},red:{dark:'#ff9a89',light:'#a33120'},purple:{dark:'#c6a1ff',light:'#6e32a5'}};
+const ACCENTS = {gold:{dark:'#d5b974',light:'#826321'},blue:{dark:'#96b6dd',light:'#36658e'},green:{dark:'#8bbda3',light:'#3b7155'},red:{dark:'#dba1a1',light:'#964b50'},purple:{dark:'#bda9d8',light:'#765492'}};
 function safePhoto(value) {return typeof value==='string' && ( /^https:\/\/[^\s]+$/i.test(value) || /^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(value) && value.length<=100000 ) ? value : '';}
 function safeColor(value) {return /^#[0-9a-f]{6}$/i.test(value||'') ? value : '#e3b23c';}
 function favoriteOwnerId() {return PREFERENCES.favorite;}
@@ -17,8 +17,8 @@ function applyAppearance() {
   if(PREFERENCES.theme==='system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=PREFERENCES.theme;
   const light=PREFERENCES.theme==='light'||(PREFERENCES.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches);
   const accent=ACCENTS[PREFERENCES.accent]||ACCENTS.gold;
-  document.documentElement.style.setProperty('--gold',light?accent.light:accent.dark);
-  document.documentElement.style.setProperty('--gold-dim',light?accent.light:accent.dark);
+  document.documentElement.style.setProperty('--accent',light?accent.light:accent.dark);
+
 }
 function syncThemePreference(theme) {PREFERENCES.theme=theme;try{localStorage.setItem('tl-view',JSON.stringify(PREFERENCES));}catch(e){}if($('#preferredTheme'))$('#preferredTheme').value=theme;applyAppearance();}
 function initCustomization() {
@@ -39,6 +39,7 @@ function initCustomization() {
   const options=DATA.owners.map(o=>`<option value="${o.sleeperUserId}">${esc(o.name)} · ${esc(o.displayTeam||o.team)}</option>`).join('');
   $('#favoriteOwner').innerHTML='<option value="">Choose your team</option>'+options;
   syncPreferenceFields();
+  refreshInterface();
   $('#preferencesForm').onsubmit=e=>{
     e.preventDefault();const favorite=$('#favoriteOwner').value;
     const next={...PREFERENCES,favorite,home:$('#homeSection').value,density:$('#tableDensity').value,theme:$('#preferredTheme').value,accent:$('#accentChoice').value,colors:{...PREFERENCES.colors}};
