@@ -10,7 +10,7 @@ function filteredGames() {
 }
 function sleeperPlayoffSeries(league, rosters, bracket, weeks) {
   const owner = Object.fromEntries(rosters.map(r => [r.roster_id, r.owner_id]));
-  return bracket.filter(g => g.w != null && g.l != null).flatMap(g => {
+  return bracket.filter(g => g.w != null && g.l != null && (g.p == null || g.p === 1)).flatMap(g => {
     let ap = 0, bp = 0; const played = [];
     Object.entries(weeks).forEach(([week, rows]) => {
       if (+week < league.settings.playoff_week_start) return;
@@ -23,12 +23,12 @@ function sleeperPlayoffSeries(league, rosters, bracket, weeks) {
     const winner = owner[g.w];
     if (ap !== bp && winner !== (ap > bp ? owner[g.t1] : owner[g.t2])) return [];
     return [{ year:+league.season, week:Math.min(...played), endWeek:Math.max(...played), a:owner[g.t1], b:owner[g.t2], ap, bp, winner,
-      stage:g.p === 1 ? 'Championship' : g.p === 3 ? 'Third place' : 'Semifinal', source:'sleeper' }];
+      stage:g.p === 1 ? 'Championship' : 'Semifinal', source:'sleeper' }];
   });
 }
 async function loadPlayoffHistory() {
   PLAYOFF_WARNING = '';
-  try { PLAYOFF_GAMES = (await getJSON('data/playoffs.json')).games; }
+  try { PLAYOFF_GAMES = (await getJSON('data/playoffs.json')).games.filter(g => g.stage === 'Semifinal' || g.stage === 'Championship'); }
   catch (e) {
     PLAYOFF_GAMES = (SNAPSHOT?.seasons || []).flatMap(s => sleeperPlayoffSeries(s.league, s.rosters, s.winnersBracket || [], s.matchups));
     PLAYOFF_WARNING = 'The playoff archive could not be loaded; ESPN playoff series may be missing. Refresh to retry.';
@@ -37,7 +37,7 @@ async function loadPlayoffHistory() {
     const lg=season.league;if(!lg)return false;
     const scored=lg.settings.last_scored_leg||0;
     return scored>=lg.settings.playoff_week_start &&
-      (lg.league_id===CURRENT?.league_id || PLAYOFF_GAMES.filter(g=>g.year===+lg.season).length<4);
+      (lg.league_id===CURRENT?.league_id || PLAYOFF_GAMES.filter(g=>g.year===+lg.season).length < lg.settings.playoff_teams - 1);
   });
   await Promise.all(refresh.map(async season => {
     const lg=season.league,start=lg.settings.playoff_week_start;

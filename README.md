@@ -135,9 +135,9 @@ explicit Win/Loss labels; ties stay neutral.
 Click a standings heading to sort either direction, or choose a ranking
 from the menu. Titles and playoff berths always refer to the selected years.
 
-Playoff records count each championship-bracket series once, including the
-third-place series. Consolation games are excluded. Multiweek scores are summed
-for that series. `data/playoffs.json` archives 24 completed series from 2020–2025;
+Playoff records count championship-path series only. Each owner’s run ends with
+elimination or a title. Third-place and other placement games do not count. Multiweek scores are summed
+for that series. `data/playoffs.json` archives 18 completed series from 2020–2025;
 current-season playoff results refresh from Sleeper after the playoffs begin.
 Run `python3 scripts/build-playoffs.py` after refreshing the source snapshots to
 rebuild that archive. If a playoff request fails, the site discloses saved or

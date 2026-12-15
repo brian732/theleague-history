@@ -14,12 +14,13 @@ for season in espn['seasons']:
         a,b=teams[g['home']['teamId']],teams[g['away']['teamId']]
         if not (a['playoffSeed']<=4 and b['playoffSeed']<=4):continue
         if not a['sleeperUserId'] or not b['sleeperUserId']:continue
+        if {a['finalRank'],b['finalRank']}=={3,4}:continue
         weeks=sorted(map(int,g['home']['pointsByScoringPeriod']))
-        series.append(dict(year=season['year'],week=weeks[0],endWeek=weeks[-1],a=a['sleeperUserId'],b=b['sleeperUserId'],ap=round(g['home']['totalPoints']*100),bp=round(g['away']['totalPoints']*100),winner=a['sleeperUserId'] if g['winner']=='HOME' else b['sleeperUserId'],stage='Championship' if {a['finalRank'],b['finalRank']}=={1,2} else 'Third place' if {a['finalRank'],b['finalRank']}=={3,4} else 'Semifinal',source='espn'))
+        series.append(dict(year=season['year'],week=weeks[0],endWeek=weeks[-1],a=a['sleeperUserId'],b=b['sleeperUserId'],ap=round(g['home']['totalPoints']*100),bp=round(g['away']['totalPoints']*100),winner=a['sleeperUserId'] if g['winner']=='HOME' else b['sleeperUserId'],stage='Championship' if {a['finalRank'],b['finalRank']}=={1,2} else 'Semifinal',source='espn'))
 for season in sleeper['seasons']:
     rosters={r['roster_id']:r['owner_id'] for r in season['rosters']}
     for g in season['winnersBracket']:
-        if g.get('w') is None or g.get('l') is None:continue
+        if g.get('w') is None or g.get('l') is None or g.get('p') not in (None,1):continue
         weeks=[];ap=bp=0
         for week,rows in season['matchups'].items():
             if int(week)<season['league']['settings']['playoff_week_start']:continue
@@ -30,9 +31,9 @@ for season in sleeper['seasons']:
         assert weeks
         a,b=rosters[g['t1']],rosters[g['t2']]
         assert ap==bp or (a if ap>bp else b)==rosters[g['w']],(season['league']['season'],g,ap,bp)
-        series.append(dict(year=int(season['league']['season']),week=min(weeks),endWeek=max(weeks),a=a,b=b,ap=ap,bp=bp,winner=rosters[g['w']],stage='Championship' if g.get('p')==1 else 'Third place' if g.get('p')==3 else 'Semifinal',source='sleeper'))
+        series.append(dict(year=int(season['league']['season']),week=min(weeks),endWeek=max(weeks),a=a,b=b,ap=ap,bp=bp,winner=rosters[g['w']],stage='Championship' if g.get('p')==1 else 'Semifinal',source='sleeper'))
 for year in range(2020,2026):
     games=[g for g in series if g['year']==year]
-    assert len(games)==4,(year,len(games))
+    assert len(games)==3,(year,len(games))
 Path('data/playoffs.json').write_text(json.dumps(dict(updatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),games=series),indent=2)+'\n')
 print('Archived',len(series),'completed playoff series')

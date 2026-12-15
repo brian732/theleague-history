@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-30T18:39:11.702744+00:00",
+  "updatedAt": "2026-12-15T04:21:34.594514+00:00",
   "games": [
     {
       "year": 2020,
@@ -35,18 +35,6 @@
       "bp": 23582,
       "winner": "735745286965698560",
       "stage": "Championship",
-      "source": "espn"
-    },
-    {
-      "year": 2020,
-      "week": 15,
-      "endWeek": 16,
-      "a": "735645198125809664",
-      "b": "729773276074733568",
-      "ap": 21754,
-      "bp": 23288,
-      "winner": "729773276074733568",
-      "stage": "Third place",
       "source": "espn"
     },
     {
@@ -86,18 +74,6 @@
       "source": "espn"
     },
     {
-      "year": 2021,
-      "week": 16,
-      "endWeek": 17,
-      "a": "735929732616605696",
-      "b": "654451977673043968",
-      "ap": 22908,
-      "bp": 18742,
-      "winner": "735929732616605696",
-      "stage": "Third place",
-      "source": "espn"
-    },
-    {
       "year": 2025,
       "week": 15,
       "endWeek": 15,
@@ -131,18 +107,6 @@
       "bp": 31672,
       "winner": "735732965774053376",
       "stage": "Championship",
-      "source": "sleeper"
-    },
-    {
-      "year": 2025,
-      "week": 16,
-      "endWeek": 17,
-      "a": "735732776434794496",
-      "b": "735840432759668736",
-      "ap": 15886,
-      "bp": 15406,
-      "winner": "735732776434794496",
-      "stage": "Third place",
       "source": "sleeper"
     },
     {
@@ -182,18 +146,6 @@
       "source": "sleeper"
     },
     {
-      "year": 2024,
-      "week": 16,
-      "endWeek": 17,
-      "a": "591056123839160320",
-      "b": "654451977673043968",
-      "ap": 26940,
-      "bp": 22812,
-      "winner": "591056123839160320",
-      "stage": "Third place",
-      "source": "sleeper"
-    },
-    {
       "year": 2023,
       "week": 15,
       "endWeek": 15,
@@ -230,18 +182,6 @@
       "source": "sleeper"
     },
     {
-      "year": 2023,
-      "week": 16,
-      "endWeek": 17,
-      "a": "735840432759668736",
-      "b": "735732965774053376",
-      "ap": 22312,
-      "bp": 16880,
-      "winner": "735840432759668736",
-      "stage": "Third place",
-      "source": "sleeper"
-    },
-    {
       "year": 2022,
       "week": 15,
       "endWeek": 15,
@@ -275,18 +215,6 @@
       "bp": 23186,
       "winner": "735840432759668736",
       "stage": "Championship",
-      "source": "sleeper"
-    },
-    {
-      "year": 2022,
-      "week": 16,
-      "endWeek": 17,
-      "a": "735745286965698560",
-      "b": "591056123839160320",
-      "ap": 22002,
-      "bp": 21958,
-      "winner": "735745286965698560",
-      "stage": "Third place",
       "source": "sleeper"
     }
   ]
