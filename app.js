@@ -17,7 +17,7 @@
    ============================================================ */
 
 const API = 'https://api.sleeper.app/v1';
-const CONFIG_URL = 'data/league.json?v=20261114-deals';
+const CONFIG_URL = 'data/league.json?v=20261214-history';
 const ESPN_YEARS = [2020, 2021];   // pre-Sleeper, sourced from league.json
 
 let DATA = null;      // league.json
@@ -296,9 +296,27 @@ function renderInfo() {
   $('#payoutList').innerHTML = (L.payouts || [])
     .map(p => `<dt>${esc(p.place)}</dt><dd>${esc(p.amount)}</dd>`).join('');
 
-  $('#punishList').innerHTML = (DATA.punishments || []).slice().reverse()
-    .map(p => `<div><b>${p.year}</b><span>${esc(p.punishment)}${p.loser && p.loser !== '—' ? ` — <em>${esc(p.loser)}</em>` : ''}</span></div>`)
-    .join('');
+  const punishments = new Map((DATA.punishments || []).map(entry => [entry.year, entry]));
+  const history = DATA.seasons
+    .filter(season => season.dfl || punishments.has(season.year))
+    .slice().sort((a, b) => b.year - a.year)
+    .map(season => {
+      const entry = punishments.get(season.year);
+      return {
+        year: season.year,
+        team: season.dfl || '',
+        owner: ownerForTeamLabel(season.dfl) || entry?.loser || '—',
+        punishment: entry?.punishment || 'Not recorded'
+      };
+    });
+  $('#deadLastRows').innerHTML = history.map(row => `
+    <tr><th scope="row">${esc(row.year)}</th>
+      <td><strong>${esc(row.owner)}</strong><br>${esc(row.team)}</td>
+      <td>${esc(row.punishment)}</td></tr>`).join('');
+  const latest = history[0];
+  $('#punishList').innerHTML = latest
+    ? `<div><b>${esc(latest.year)}</b><span>${esc(latest.owner)} · ${esc(latest.punishment)}</span></div>`
+    : '';
 }
 
 /* ============================================================

@@ -43,6 +43,7 @@
     <button data-tab="owners">Owners</button>
     </div><div class="nav-group"><p>Archives</p>
     <button data-tab="seasons">Seasons</button>
+    <button data-tab="dead-last">Dead Last History</button>
     <button data-tab="records">Record Book</button>
     <button data-tab="players">Roster History</button>
     <button data-tab="trade-leaderboard">TRADE LEADERBOARD</button>
@@ -74,6 +75,7 @@
         <dl class="kv" id="payoutList"></dl>
         <h3 style="margin-top:1.75rem">Loser's Punishment</h3>
         <div id="punishList" class="punish"></div>
+        <a href="#dead-last">View dead last history</a>
       </div>
     </div>
   </section>
@@ -140,6 +142,15 @@
   </section>
 
   <!-- SEASONS -->
+  <section id="tab-dead-last" class="tab" aria-labelledby="deadLastTitle">
+    <h2 id="deadLastTitle">Dead Last History</h2>
+    <p class="lede">Last-place finishers and their punishments, season by season.</p>
+    <div class="tbl-wrap"><table aria-labelledby="deadLastTitle">
+      <thead><tr><th scope="col">Season</th><th scope="col">Owner &amp; team</th><th scope="col">Punishment</th></tr></thead>
+      <tbody id="deadLastRows"></tbody>
+    </table></div>
+  </section>
+
   <section id="tab-seasons" class="tab">
     <h2>Season Archive</h2>
     <div class="year-nav" id="yearNav"></div>
@@ -243,6 +254,6 @@
 <script src="editor.js?v=20261117-leaderboard"></script>
 <script src="player-history-model.js?v=20261117-leaderboard"></script>
 <script src="player-history.js?v=20261117-leaderboard"></script>
-<script src="app.js?v=20261212-club"></script>
+<script src="app.js?v=20261214-history"></script>
 </body>
 </html>

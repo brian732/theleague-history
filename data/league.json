@@ -39,7 +39,8 @@
     { "year": 2022, "punishment": "SAT 1200+ Challenge", "loser": "Sundaram" },
     { "year": 2023, "punishment": "6-12-18-24 Challenge", "loser": "Gross" },
     { "year": 2024, "punishment": "Marathon", "loser": "Guha" },
-    { "year": 2025, "punishment": "500-piece puzzle in the dark with one source of light", "loser": "Andrew" }
+    { "year": 2025, "punishment": "500-piece puzzle in the dark with one source of light", "loser": "Andrew" },
+    { "year": 2026, "punishment": "TBD", "loser": "Sean Gilhooly" }
   ],
 
   "owners": [
@@ -386,6 +387,7 @@
       "platform": "Sleeper",
       "verified": true,
       "inProgress": true,
+      "dfl": "OJ's Dream Team",
       "sleeperLeagueId": "1312965631825428480",
       "notableEvents": "Brian defeats Sean in the 2026 commissioner election. Toilet Bowl terminated.",
       "recap": "Season in progress — live standings above update automatically from Sleeper.",
