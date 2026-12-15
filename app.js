@@ -685,18 +685,7 @@ function initTabs() {
   const setMenu = open => {
     toggle.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('menu-open', open);
-    $('#navScrim').hidden = !open;
-    if (open) nav.querySelector('[aria-current=page]')?.focus();
   };
-  const dismiss = () => { setMenu(false); toggle.focus(); };
-  $('#navScrim').onclick = dismiss;
-  nav.querySelector('.sheet-close').onclick = dismiss;
-  nav.addEventListener('keydown', event => {
-    if (!nav.classList.contains('menu-open') || event.key !== 'Tab') return;
-    const buttons = [...nav.querySelectorAll('button')].filter(button => button.offsetWidth);
-    if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons.at(-1).focus(); }
-    else if (!event.shiftKey && document.activeElement === buttons.at(-1)) { event.preventDefault(); buttons[0].focus(); }
-  });
   toggle.addEventListener('click', () => setMenu(!nav.classList.contains('menu-open')));
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && nav.classList.contains('menu-open')) {
@@ -716,12 +705,6 @@ function initTabs() {
       if (current) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
-    const groups = nav.querySelectorAll('.nav-group');
-    groups.forEach((group, i) => {
-      const active = !!group.querySelector('[aria-current=page]');
-      group.classList.toggle('selected-group', active);
-      nav.querySelector('[data-group="' + i + '"]').setAttribute('aria-pressed', String(active));
-    });
     $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -729,19 +712,13 @@ function initTabs() {
     if(name==='trade-leaderboard' && typeof window.loadTradeLeaderboard==='function') window.loadTradeLeaderboard();
   };
   $('#tabs').addEventListener('click', e => {
-    const group = e.target.closest('[data-group]');
-    if (group) go(nav.querySelectorAll('.nav-group')[Number(group.dataset.group)].querySelector('[data-tab]').dataset.tab);
     const b = e.target.closest('button[data-tab]');
     if (b) go(b.dataset.tab);
   });
   window.switchLeagueTab = go;
   const h = location.hash.slice(1);
   if (h && $('#tab-' + h)) go(h);
-  else {
-    nav.querySelector('.nav-group').classList.add('selected-group');
-    nav.querySelector('[data-group]').setAttribute('aria-pressed','true');
-    nav.querySelector('.active').setAttribute('aria-current','page');
-  }
+  else nav.querySelector('.active')?.setAttribute('aria-current','page');
   window.addEventListener('hashchange', () => {
     const n = location.hash.slice(1);
     if (n && $('#tab-' + n)) go(n);

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261214-ui">
+<link rel="stylesheet" href="styles.css?v=20261214-categories">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
 </head>
 <body>
@@ -24,7 +24,7 @@
         <p class="est" id="league-est">est. 2020</p>
       </div>
     </div>
-    <div class="mast-actions"><button id="sectionsToggle" type="button" aria-controls="tabs" aria-expanded="false">Browse</button>
+    <div class="mast-actions"><button id="sectionsToggle" type="button" aria-controls="tabs" aria-expanded="false">Sections <span aria-hidden="true">▾</span></button>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle colour theme" title="Toggle light / dark">
       <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
         <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/>
@@ -33,12 +33,9 @@
     </button>
     </div>
   </div>
-<button id="navScrim" type="button" aria-label="Close navigation" hidden></button>
+</header>
+<div class="club-layout">
   <nav class="tabs" id="tabs" aria-label="Sections">
-    <div class="group-switch" aria-label="Section groups">
-      <button type="button" data-group="0">League</button><button type="button" data-group="1">Archives</button><button type="button" data-group="2">Clubhouse</button>
-    </div>
-    <button class="sheet-close" type="button">Done</button>
     <div class="nav-group"><p>League</p>
     <button data-tab="now"      class="active">This Season</button>
     <button data-tab="trophies">Trophy Case</button>
@@ -57,8 +54,6 @@
     <button data-tab="commissioner">Commissioner’s desk</button>
     </div>
   </nav>
-</header>
-<div class="club-layout">
 
 <main id="main" class="wrap">
 
@@ -172,7 +167,7 @@
 
   <section id="tab-players" class="tab" aria-labelledby="playerHistoryTitle">
     <h2 id="playerHistoryTitle">Player Roster History</h2>
-    <p class="lede">Sort players by teams rostered or recorded trades. Select a player to follow their history from oldest to newest. Only players with three or more league teams are included.</p>
+    <p class="lede">Players are ranked by how many league teams rostered them. Choose “Most times traded” to see completed deals, or select a player to explore their roster history. Includes players rostered by at least three teams.</p>
     <p id="playerHistoryStatus" class="tiny" role="status">Roster history loads when you open this page.</p>
     <form id="playerHistoryFilters" class="player-history-filters" role="search" aria-label="Find rostered players">
       <label>Search players<input id="playerHistorySearch" type="search" placeholder="Player name" autocomplete="off"></label>
@@ -261,7 +256,7 @@
 <script src="editor.js?v=20261117-leaderboard"></script>
 <script src="player-history-model.js?v=20261117-leaderboard"></script>
 <script src="player-history.js?v=20261214-ui"></script>
-<script src="interface.js?v=20261214-ui"></script>
-<script src="app.js?v=20261214-ui"></script>
+<script src="interface.js?v=20261214-categories"></script>
+<script src="app.js?v=20261214-categories"></script>
 </body>
 </html>
