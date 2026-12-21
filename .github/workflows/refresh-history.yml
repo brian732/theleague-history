@@ -1,0 +1,39 @@
+name: Refresh roster and trade history
+
+on:
+  schedule:
+    - cron: '37 12 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: refresh-roster-history
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the archive from ESPN and Sleeper
+        run: python3 scripts/build-player-history.py
+      - name: Reconcile the archive with its sources
+        run: |
+          python3 scripts/test-player-history.py --audit-sources
+          node scripts/test-player-timeline.cjs
+      - name: Publish verified history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/player-history.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh verified league roster and trade history'
+            git push origin HEAD:main
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
