@@ -639,3 +639,6 @@ body input[type=search] {padding-left:40px!important;background-image:url("data:
 .match-timeline .scores > span {padding:6px 10px;border-radius:8px;font-size:14px;font-variant-numeric:tabular-nums}
 .match-timeline .result-win {background:color-mix(in srgb,var(--green) 10%,var(--card));color:var(--green)}
 .match-timeline .result-loss {background:color-mix(in srgb,var(--red) 10%,var(--card));color:var(--red)}
+
+.explorer-bar label.playoff-toggle {display:flex;flex:0 0 auto;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.explorer-bar #includePlayoffs {width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--gold)}

@@ -1,5 +1,5 @@
 // Segments forward selection to the original controls so filtering and saved preferences share one path.
-const segmentIds = ['seasonPreset','competition','tableDensity','preferredTheme','homeSection'];
+const segmentIds = ['seasonPreset','tableDensity','preferredTheme','homeSection'];
 const refreshSegments = [];
 for (const id of segmentIds) {
   const select = document.getElementById(id);
