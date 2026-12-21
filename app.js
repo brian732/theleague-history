@@ -257,12 +257,13 @@ function renderLive() {
 
   const playoffTeams = (CURRENT && CURRENT.settings && CURRENT.settings.playoff_teams) || 4;
 
+  const qualified = playoffTeamsForSeason(DATA.seasons.find(season => season.year === yr));
   const rows = s.standings.map((r, i) => `
-    <tr class="${i === playoffTeams - 1 ? 'cut' : ''} ${typeof isFavorite === 'function' && isFavorite(r.sleeperUserId) ? 'my-team-row' : ''}">
+    <tr class="${!qualified.length && i === playoffTeams - 1 ? 'cut' : ''} ${typeof isFavorite === 'function' && isFavorite(r.sleeperUserId) ? 'my-team-row' : ''}">
       <td class="rank">${i + 1}</td>
       <td>
         <span class="tname">${esc(r.team)}</span>
-        ${i < playoffTeams ? '<span class="pill">Playoff</span>' : ''}
+        ${qualified.length ? (qualified.includes(r.canonicalTeam) ? '<span class="pill">Qualified</span>' : '') : (i < playoffTeams ? '<span class="pill">In playoff position</span>' : '')}
         <span class="oname">${esc(r.ownerName)}</span>
       </td>
       <td class="num">${r.w}-${r.l}${r.t ? '-' + r.t : ''}</td>
@@ -280,7 +281,7 @@ function renderLive() {
       <tbody>${rows}</tbody>
     </table></div>
     <p class="tiny" style="margin-top:.8rem">
-      Top ${playoffTeams} make the playoffs (line shown). Updates automatically — refresh after games finish.
+      Top ${playoffTeams} make the playoffs. Updates automatically — refresh after games finish.
     </p>`;
 }
 
@@ -325,6 +326,15 @@ function renderInfo() {
 /* ============================================================
    TROPHY CASE
    ============================================================ */
+function playoffTeamsForSeason(season) {
+  if (!season) return [];
+  if (season.playoffOwners) {
+    return DATA.owners.filter(owner => season.playoffOwners.includes(owner.sleeperUserId)).map(owner => owner.team);
+  }
+  if (season.inProgress) return [];
+  return [...new Set(['champion','runnerUp','third','fourth'].filter(key => season[key]).map(key => canonicalTeamFor(season[key])))];
+}
+
 function renderTrophies() {
   const seasons = (DATA.seasons || []).slice().sort((a, b) => b.year - a.year);
 
@@ -351,12 +361,10 @@ function renderTrophies() {
   const bump = (o, k, f) => { o[k] = o[k] || { w: 0, a: 0 }; o[k][f]++; };
 
   seasons.forEach(s => {
+    for (const team of playoffTeamsForSeason(s)) playoff[team] = (playoff[team] || 0) + 1;
     if (s.inProgress) return;
     if (s.champion)  { bump(champ, canonicalTeamFor(s.champion), 'a'); champ[canonicalTeamFor(s.champion)].w++; }
     if (s.runnerUp)  { bump(champ, canonicalTeamFor(s.runnerUp), 'a'); }
-    ['champion', 'runnerUp', 'third', 'fourth'].forEach(k => {
-      if (s[k]) { const t = canonicalTeamFor(s[k]); playoff[t] = (playoff[t] || 0) + 1; }
-    });
   });
 
   $('#champTable').innerHTML = tallyTable(
@@ -560,7 +568,10 @@ function renderSeason(year) {
     ['Last place', s.dfl, 'dfl']
   ].filter(x => x[1]);
 
-  let html = '';
+  const qualifiers = playoffTeamsForSeason(s);
+  let html = s.inProgress && qualifiers.length
+    ? `<p><b>Playoff berths</b> · ${qualifiers.map(team => esc(DATA.owners.find(owner => owner.team === team)?.name || team)).join(' · ')}</p>`
+    : '';
 
   if (slots.length) {
     html += `<div class="season-head">${slots.map(([lbl, val, cls]) =>

@@ -69,9 +69,15 @@ function explorerTotals(options=EXPLORER) {
       yearsByTeam.get(r.team).add(g.year);
     }
   });
-  (DATA.seasons || []).filter(s => acceptsYear(s.year) && !s.inProgress).forEach(s => {
-    const champion = rows.get(canonicalTeamFor(s.champion)); if (champion) champion.titles++;
-    for (const k of ['champion','runnerUp','third','fourth']) {const r = rows.get(canonicalTeamFor(s[k])); if (r) r.berths++;}
+  (DATA.seasons || []).filter(s => acceptsYear(s.year)).forEach(s => {
+    const champion = rows.get(canonicalTeamFor(s.champion)); if (!s.inProgress && champion) champion.titles++;
+    for (const team of playoffTeamsForSeason(s)) {
+      const row = rows.get(team);
+      if (row) {
+        row.berths++;
+        if (options.competition === 'playoffs') yearsByTeam.get(team).add(s.year);
+      }
+    }
   });
   rows.forEach(r => {r.seasons = yearsByTeam.get(r.team).size; r.pct=pct(r.w,r.l,r.t);});
   const key = options.sort;

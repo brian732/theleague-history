@@ -21,13 +21,14 @@ const run=code=>vm.runInContext(code,ctx),json=code=>JSON.parse(run('JSON.string
  for(const r of original){const v=view.find(x=>x.team===r.team);for(const k of ['w','l','t','pf','pa'])assert(Math.abs(r[k]-v[k])<.001,`${r.team} regular ${k}`)}
  run("EXPLORER.competition='playoffs'");assert.equal(run('filteredGames().length'),18);
  const post=json('explorerTotals()');assert.equal(post.reduce((n,r)=>n+r.w,0),18);assert.equal(post.reduce((n,r)=>n+r.l,0),18);
- for(const r of post) assert.equal(r.l,r.berths-r.titles,r.team+' eliminations');
+ for(const r of post) assert.equal(r.l,r.berths-r.titles-Number(data.seasons.find(s=>s.year===2026).playoffOwners.includes(r.id)),r.team+' completed-season eliminations');
  const brian=post.find(r=>r.id===data.owners.find(o=>o.name==='Brian Pedretti').sleeperUserId);
  assert.deepEqual([brian.w,brian.l,brian.berths,brian.titles],[3,3,4,1]);
  run("EXPLORER.competition='combined'");assert.equal(run('filteredGames().length'),446);
  const combined=json('explorerTotals()');for(const r of original){const v=combined.find(x=>x.team===r.team),p=post.find(x=>x.team===r.team);assert.equal(v.w,r.w+p.w);assert.equal(v.l,r.l+p.l)}
  run("EXPLORER.mode='single';EXPLORER.from=2020;EXPLORER.to=2020;EXPLORER.competition='regular'");assert.equal(run('filteredGames().length'),48);assert.equal(json('explorerTotals()').find(r=>r.team==='Pain.').w,0);
  run("EXPLORER.competition='playoffs';EXPLORER.from=2026;EXPLORER.to=2026");assert.equal(run('filteredGames().length'),0);assert(json('explorerTotals()').every(r=>r.w===0&&r.l===0));
+ assert.equal(json('explorerTotals()').filter(r=>r.berths===1&&r.seasons===1).length,4);
  run("EXPLORER.mode='range';EXPLORER.from=2020;EXPLORER.to=2021");assert.equal(run('filteredGames().length'),6);assert.equal(run("PLAYOFF_GAMES.filter(g=>g.year===2020&&g.stage==='Championship')[0].endWeek"),16);
  for(const saved of snapshot.seasons){ctx.saved=saved;const actual=json('sleeperPlayoffSeries(saved.league,saved.rosters,saved.winnersBracket,saved.matchups)');assert.equal(actual.length,playoffs.games.filter(g=>g.year===+saved.league.season).length);for(const g of actual){const archived=playoffs.games.find(x=>x.year===g.year&&x.a===g.a&&x.b===g.b);assert.deepEqual(g,archived)}}
 
