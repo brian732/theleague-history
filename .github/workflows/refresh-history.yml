@@ -2,7 +2,7 @@ name: Refresh roster and trade history
 
 on:
   schedule:
-    - cron: '37 12 * * 2'
+    - cron: '37 12 * * *'
   workflow_dispatch:
 
 permissions:
