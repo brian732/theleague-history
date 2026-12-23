@@ -63,7 +63,7 @@ const AllPlay = (() => {
     return {...saved, weeks, champion: incoming.champion || saved.champion || null};
   }
 
-  function record() { return {w: 0, l: 0, t: 0, years: []}; }
+  function record() { return {w: 0, l: 0, t: 0, years: [], weeks: []}; }
   const pct = r => (r.w + r.t / 2) / (r.w + r.l + r.t || 1);
   function standings(seasons) {
     const career = new Map(), years = [];
@@ -77,12 +77,15 @@ const AllPlay = (() => {
         for (const [id, score] of scores) {
           if (!annual.has(id)) annual.set(id, record());
           if (!career.has(id)) career.set(id, record());
+          const weekly = {year:s.year, week, score, w:0, l:0, t:0};
           for (const [opponent, other] of scores) {
             if (id === opponent) continue;
             const result = score > other ? 'w' : score < other ? 'l' : 't';
+            weekly[result]++;
             annual.get(id)[result]++;
             career.get(id)[result]++;
           }
+          career.get(id).weeks.push(weekly);
         }
       }
       const best = Math.max(...Array.from(annual.values(), pct));

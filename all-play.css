@@ -1,22 +1,47 @@
-#tab-all-play {min-width:0}
-.ap-paper {background:#f5f4ef;color:#192023;padding:clamp(18px,4.5vw,64px);border:1px solid #d8dbd5;text-align:left;color-scheme:light}
-.ap-paper h2 {font:700 clamp(27px,3.2vw,40px)/1.12 Oswald,'Arial Narrow','Helvetica Neue',Arial,sans-serif;letter-spacing:-.025em;color:#161c1e;text-transform:none;margin:0 0 10px}
-.ap-paper p {color:#414b50;font:400 .94rem/1.45 Inter,Arial,sans-serif;margin:0}
-.ap-layout {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(225px,1fr);gap:clamp(16px,3vw,45px);margin:10px 0 40px;align-items:start}
-.ap-paper table {border-collapse:collapse;width:100%;min-width:0;table-layout:auto;background:transparent;color:#171d20;font:500 clamp(12px,1.15vw,16px)/1.3 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
-.ap-paper table :is(th,td) {text-align:left;color:inherit;background:transparent;text-transform:none;letter-spacing:normal;white-space:normal;border:0;padding:4px 5px}
-.ap-paper .ap-chart thead th {color:#765916;font-weight:700;font-size:.83em}
-.ap-chart td:nth-child(2) {width:39%}
-.ap-chart td:nth-child(3) {white-space:nowrap}
-.ap-paper .ap-chart tbody tr {background:transparent}
-.ap-bar {display:block;height:clamp(14px,2.2vw,25px);background:#aeb4ab;width:var(--bar)}
-.ap-lead .ap-bar {background:#22649a}
-.ap-medal {display:inline-block;background:#d9bf76;border-radius:4px;padding:2px 6px;font-size:.86em;font-weight:700}
-.ap-zero {color:#626a66}
-.ap-paper .ap-year {border:1px solid #cdd1c9;margin:19px 0 12px}
-.ap-paper .ap-year :is(td,th) {padding:8px;border-bottom:1px solid #cdd1c9}
-.ap-paper .ap-year thead,.ap-paper .ap-year .ap-match {background:#e4e8df}
-.ap-match td {font-weight:bold}
-.ap-paper .ap-fine {font-size:.79rem;margin-top:6px}
-@media(max-width:900px){.ap-layout{grid-template-columns:1fr}.ap-paper .ap-year{margin-top:0}.ap-chart td:nth-child(2){width:38%}}
-@media(max-width:520px){.ap-paper{padding:18px 12px}.ap-chart td:nth-child(2){width:13%}.ap-paper .ap-chart :is(td,th){padding:4px 2px}.ap-layout{gap:15px;margin-bottom:23px}}
+/* Standings and weekly scorecards use the active league theme. */
+#tab-all-play {min-width:0;color:var(--ink);font-variant-numeric:tabular-nums}
+#tab-all-play [hidden] {display:none}
+.ap-header {margin-bottom:1.7rem}
+.ap-header h2 {margin:0;font:700 clamp(2.8rem,6vw,4.8rem)/1.12 Oswald,'Arial Narrow',sans-serif;letter-spacing:-.045em;color:var(--ink);text-transform:none}
+.ap-header p {margin:.6rem 0 0;max-width:60ch;color:var(--ink-2)}
+.ap-tools {display:flex;flex-wrap:wrap;align-items:end;gap:.75rem 1rem;padding-bottom:1.1rem;border-bottom:1px solid var(--line)}
+.ap-switch {display:flex;align-items:center;gap:3px;background:var(--card-2);padding:4px;border-radius:10px;margin-right:auto}
+#tab-all-play button,#tab-all-play select {cursor:pointer;font:inherit}
+.ap-switch button {border:0;border-radius:7px;background:transparent;color:var(--ink-2);padding:9px 14px}
+.ap-switch button[aria-pressed=true] {background:var(--ink);color:var(--bg);font-weight:700}
+.ap-tools label,.ap-detail-head label {display:grid;gap:3px;color:var(--ink-2);font-size:.78rem;font-weight:600}
+#tab-all-play select {border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);padding:7px;min-height:38px;font-size:.87rem}
+#tab-all-play :is(button,select):focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+.ap-hint,.ap-note,.ap-source {color:var(--ink-2);font-size:.84rem;line-height:1.5}
+.ap-hint {margin:1.1rem 0 .65rem}
+.ap-note {margin:1.15rem 0 .3rem}
+.ap-source {margin:0}
+#tab-all-play table {width:100%;min-width:0;border-collapse:collapse;background:transparent}
+#tab-all-play th,#tab-all-play td {text-align:left;letter-spacing:normal;text-transform:none;padding:.7rem clamp(.3rem,1.4vw,1.1rem);border:0;border-bottom:1px solid var(--line-soft);white-space:normal;color:var(--ink)}
+#tab-all-play thead th {background:var(--card-2);color:var(--ink-2);font-size:.79rem}
+.ap-main {font-size:.96rem}
+.ap-main tbody th button {display:inline-flex;align-items:center;gap:.6rem;padding:.4rem 0;border:0;background:transparent;color:var(--ink);font-weight:700!important}
+.ap-main tbody th button:hover {text-decoration:underline}
+.ap-main th button small {min-width:2ch;font-size:.72rem;color:var(--ink-3);text-align:right}
+.ap-chevron,.ap-main [data-year] span {color:var(--gold)}
+.ap-selected {background:var(--card-2)}
+.ap-track {display:inline-block;width:clamp(34px,7vw,96px);height:5px;margin:0 0 3px .6rem;background:var(--line);border-radius:3px;overflow:hidden}
+.ap-track i {display:block;height:100%;background:var(--gold)}
+.ap-count {display:inline-block;min-width:1.1em}
+.ap-years {color:var(--ink-2);font-size:.76em;display:inline-block}
+#tab-all-play .ap-expanded {background:var(--card);border-left:3px solid var(--gold);padding:1rem clamp(.6rem,3vw,2.4rem)}
+.ap-detail-head {display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.ap-detail-head h3 {font-size:1.12rem;color:var(--ink);margin:0;text-transform:none;letter-spacing:normal}
+.ap-detail-head label {display:flex;align-items:center;gap:.5rem}
+#tab-all-play .ap-week-table :is(th,td) {font-size:.84rem;padding:.4rem .55rem}
+@media(max-width:650px){
+  .ap-switch {margin-right:0}
+  .ap-tools {gap:.5rem}
+  .ap-header {margin-bottom:1rem}
+  .ap-main {font-size:.85rem}
+  .ap-track,.ap-main th button small {display:none}
+  .ap-years {display:block}
+  #tab-all-play .ap-main :is(th,td) {padding-inline:.35rem}
+  .ap-main tbody th button {gap:.25rem}
+}
+@media(max-width:470px){.ap-switch{flex-basis:100%}.ap-switch button{flex:1;font-size:.9rem}}
