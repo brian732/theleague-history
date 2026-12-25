@@ -59,7 +59,7 @@ function initEditor(){
   $('#discardDraft').onclick=()=>{PHOTO_UPLOAD_GENERATION++;PHOTO_UPLOADING=false;EDITOR_DRAFT=emptyDraft();PREVIEWED_DRAFT='';DATA=cloneContent(PUBLISHED_DATA);try{localStorage.removeItem('tl-content-draft');}catch(e){}$('#draftPreviewBanner')?.remove();fillEditorFields();repaintEditableContent();$('#publishDraft').disabled=true;$('#editorStatus').textContent='Draft discarded. Showing published content.';};
   $('#publishForm').onsubmit=publishEditorDraft;
 }
-function repaintEditableContent(){OWNER_BY_SLEEPER=Object.fromEntries(DATA.owners.map(o=>[o.sleeperUserId,o]));renderOwnersShell();renderOwnerRecords();renderTrophies();renderPersonalHome();renderInfo();renderFooter();renderCommissionerHistory();if(typeof updateSharedPhotoShortcut==='function')updateSharedPhotoShortcut();renderSeason(+$('#yearNav button.active')?.dataset.year||currentSeasonYear());refreshExplorer();}
+function repaintEditableContent(){OWNER_BY_SLEEPER=Object.fromEntries(DATA.owners.map(o=>[o.sleeperUserId,o]));renderOwnersShell();renderOwnerRecords();renderTrophies();renderAwardsHistory();renderPersonalHome();renderInfo();renderFooter();renderCommissionerHistory();if(typeof updateSharedPhotoShortcut==='function')updateSharedPhotoShortcut();renderSeason(+$('#yearNav button.active')?.dataset.year||currentSeasonYear());refreshExplorer();}
 function contentField(base,draft,group,id,key){return group==='owners'?base.owners.find(o=>o.sleeperUserId===id)?.[key]:base.seasons.find(s=>String(s.year)===id)?.[key];}
 function mergePublishedDraft(latest,baseline,draft){
   // Changes in scoring data or unrelated content are preserved; touched-field edits conflict.

@@ -81,6 +81,7 @@ async function getJSON(url) {
   renderRules();
   renderFooter();
   renderCommissionerHistory();
+  renderAwardsHistory();
 
   // Things that do
   await Promise.all([
@@ -543,6 +544,51 @@ function renderSeasonsNav() {
   };
 }
 
+function awardCards(awards) {
+  return `<div class="awards">${awards.map(a => `
+      <div class="aw">
+        <div class="t">${esc(a.award)}</div>
+        <div class="w">${esc(a.winner)}</div>
+        ${a.detail ? `<div class="d">${esc(a.detail)}</div>` : ''}
+      </div>`).join('')}</div>`;
+}
+
+function renderAwardsHistory() {
+  const seasonSelect = $('#awardsSeason');
+  const categorySelect = $('#awardsCategory');
+  const seasons = [...DATA.seasons].sort((a, b) => b.year - a.year);
+  const categories = [...new Set(seasons.flatMap(s => (s.awards || []).map(a => a.award)))].sort();
+
+  for (const [select, values, all] of [
+    [seasonSelect, seasons.map(s => String(s.year)), 'All seasons'],
+    [categorySelect, categories, 'All awards']
+  ]) {
+    const selected = select.value;
+    select.innerHTML = `<option value="">${all}</option>` +
+      values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    select.value = values.includes(selected) ? selected : '';
+  }
+
+  function showResults() {
+    let count = 0;
+    const groups = [];
+    for (const season of seasons) {
+      if (seasonSelect.value && seasonSelect.value !== String(season.year)) continue;
+      const awards = (season.awards || []).filter(a => !categorySelect.value || a.award === categorySelect.value);
+      if (!awards.length) continue;
+      count += awards.length;
+      groups.push(`<section><h3 class="sub">${esc(season.year)}</h3>${awardCards(awards)}</section>`);
+    }
+    $('#awardsCount').textContent = `${count} award ${count === 1 ? 'entry' : 'entries'}` +
+      (groups.length ? ` across ${groups.length} ${groups.length === 1 ? 'season' : 'seasons'}.` : '.');
+    $('#awardsResults').innerHTML = groups.join('') || '<p>No awards recorded for this selection.</p>';
+  }
+
+  seasonSelect.onchange = showResults;
+  categorySelect.onchange = showResults;
+  showResults();
+}
+
 function renderSeason(year) {
   $$('#yearNav button').forEach(b => b.classList.toggle('active', +b.dataset.year === year));
   const s = (DATA.seasons || []).find(x => x.year === year) || (SEASONS[year] && { year, inProgress: SEASONS[year].league?.status !== 'complete' });
@@ -602,12 +648,7 @@ function renderSeason(year) {
   }
 
   if (s.awards && s.awards.length) {
-    html += `<h3 class="sub">League Awards</h3><div class="awards">${s.awards.map(a => `
-      <div class="aw">
-        <div class="t">${esc(a.award)}</div>
-        <div class="w">${esc(a.winner)}</div>
-        ${a.detail ? `<div class="d">${esc(a.detail)}</div>` : ''}
-      </div>`).join('')}</div>`;
+    html += `<h3 class="sub">League Awards</h3>${awardCards(s.awards)}`;
   }
 
   if (s.meeting || (s.ruleChanges && s.ruleChanges.length)) {
