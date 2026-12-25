@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-winners">
+<link rel="stylesheet" href="styles.css?v=roster2">
 <link rel="stylesheet" href="all-play.css?v=2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
 </head>
@@ -45,9 +45,8 @@
     <button data-tab="owners">Owners</button>
     </div><div class="nav-group"><p>Archives</p>
     <button data-tab="seasons">Seasons</button>
-    <button data-tab="awards-history">Awards History</button>
     <button data-tab="dead-last">Dead Last History</button>
-    <button data-tab="records">Record Book</button>
+    <button data-tab="records">Records and Awards</button>
     <button data-tab="players">Roster History</button>
     <button data-tab="trade-leaderboard">TRADE LEADERBOARD</button>
     </div><div class="nav-group"><p>Clubhouse</p>
@@ -180,8 +179,17 @@
   </section>
 
   <!-- RECORDS -->
-  <section id="tab-awards-history" class="tab" aria-labelledby="awardsTitle">
-    <h2 id="awardsTitle">Awards History</h2>
+  <section id="tab-records" class="tab" aria-labelledby="recordsTitle">
+    <h2 id="recordsTitle">Records and Awards</h2>
+    <div class="year-nav" id="recordViews" role="group" aria-label="Records and Awards view">
+      <button type="button" data-record-route="records" aria-controls="recordsPanel" aria-pressed="true" class="active">Record Book</button>
+      <button type="button" data-record-route="awards-history" aria-controls="awardsPanel" aria-pressed="false">Awards History</button>
+    </div>
+    <div id="recordsPanel">
+    <div id="recordList" class="record-list"></div>
+    <p class="tiny">Marks verified against Sleeper where the data exists. 2020&ndash;21 standings and matchup history are verified against ESPN.</p>
+    </div>
+    <div id="awardsPanel" hidden>
     <p class="lede">The League’s annual awards, collected from the <cite>League Rule and History Book</cite> (2025 edition).</p>
     <div class="player-history-filters">
       <label>Award<select id="awardsCategory"><option value="">All awards</option></select></label>
@@ -189,17 +197,12 @@
     </div>
     <p id="awardsCount" class="tiny" role="status"></p>
     <div id="awardsResults"><p>Loading awards…</p></div>
-  </section>
-
-  <section id="tab-records" class="tab">
-    <h2>Record Book</h2>
-    <div id="recordList" class="record-list"></div>
-    <p class="tiny">Marks verified against Sleeper where the data exists. 2020&ndash;21 standings and matchup history are verified against ESPN.</p>
+    </div>
   </section>
 
   <section id="tab-players" class="tab" aria-labelledby="playerHistoryTitle">
     <h2 id="playerHistoryTitle">Player Roster History</h2>
-    <p class="lede">Players are ranked by how many league teams rostered them. Choose “Most times traded” to see completed deals, or select a player to explore their roster history. Includes players rostered by at least three teams.</p>
+    <p class="lede">Explore players who have been on three or more league teams. Select a player to follow their moves.</p>
     <p id="playerHistoryStatus" class="tiny" role="status">Roster history loads when you open this page.</p>
     <form id="playerHistoryFilters" class="player-history-filters" role="search" aria-label="Find rostered players">
       <label>Search players<input id="playerHistorySearch" type="search" placeholder="Player name" autocomplete="off"></label>
@@ -207,7 +210,7 @@
       <label>History view<select id="playerHistoryView" aria-label="History view"><option value="timeline">Chronological</option><option value="teams">By team</option></select></label>
       <label>Position<select id="playerHistoryPosition"><option value="all">All positions</option><option value="QB">QB</option><option value="RB">RB</option><option value="WR">WR</option><option value="TE">TE</option><option value="K">K</option><option value="DEF">D/ST</option></select></label>
     </form>
-    <p class="tiny">Trade counts use completed player transfers, counted once per trade. ESPN’s old trade details are incomplete, so these are recorded minimums.</p>
+    <p id="playerTradeCaveat" class="tiny" hidden>ESPN’s historical trade counts are minimums because some older deals are missing.</p>
     <p id="playerHistoryResults" class="tiny" aria-live="polite"></p>
     <div id="playerHistoryList" class="player-history-list"></div>
     <button id="playerHistoryMore" type="button" class="quiet-btn" hidden>Show more players</button>
@@ -289,8 +292,8 @@
 <script src="preferences.js?v=20261214-ui"></script>
 <script src="editor.js?v=awards1"></script>
 <script src="player-history-model.js?v=20261117-leaderboard"></script>
-<script src="player-history.js?v=20261214-ui"></script>
+<script src="player-history.js?v=roster2"></script>
 <script src="interface.js?v=20261221-winners"></script>
-<script src="app.js?v=awards1"></script>
+<script src="app.js?v=records2"></script>
 </body>
 </html>

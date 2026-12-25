@@ -642,3 +642,32 @@ body input[type=search] {padding-left:40px!important;background-image:url("data:
 
 .explorer-bar label.playoff-toggle {display:flex;flex:0 0 auto;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .explorer-bar #includePlayoffs {width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--gold)}
+
+/* Player list and chronological owner stints */
+#tab-players .player-history-filters {display:grid;grid-template-columns:minmax(160px,1.6fr) repeat(3,minmax(0,1fr));align-items:end;gap:12px;margin-bottom:12px}
+#tab-players .player-history-filters label {min-width:0}
+#tab-players .player-history-filters label[hidden] {display:none}
+#tab-players .player-history-filters :is(input,select) {min-width:0;min-height:42px}
+#tab-players .player-history-list {border-block:1px solid var(--line)}
+#tab-players .player-history-record {border:0;border-bottom:1px solid var(--line-soft);border-radius:0;margin:0;background:transparent}
+#tab-players .player-history-record:last-child {border-bottom:0}
+#tab-players .player-history-record>summary {padding:.7rem .6rem;grid-template-columns:2ch minmax(0,1fr) auto 1em;gap:clamp(.5rem,2vw,1.3rem)}
+#tab-players .player-history-record[open]>summary {background:var(--card-2)}
+#tab-players .player-history-name>span {display:inline-block;margin-left:.5rem}
+#tab-players .player-history-count b {font-size:1.05rem;margin-right:0}
+#tab-players .roster-timeline {padding:.4rem clamp(.65rem,3vw,2rem);background:var(--bg-2)}
+.roster-season + .roster-season {border-top:1px solid var(--line)}
+.roster-season>summary {cursor:pointer;padding:.65rem .1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.roster-season>summary::marker {color:var(--ink-3);font-size:.75em}
+.roster-season>summary span {margin-left:.55rem;font-size:.77rem;color:var(--ink-2)}
+.roster-season-events {padding:.1rem 0 .75rem}
+.roster-stint {border-left:2px solid var(--line);padding:.25rem 0 .25rem 1rem;margin:.35rem 0 .95rem .3rem}
+.roster-stint h5 {font-size:.95rem;letter-spacing:normal;text-transform:none;color:var(--ink);margin:0}
+.roster-stint>p {font-size:.76rem;color:var(--ink-2);margin:.1rem 0 .4rem;overflow-wrap:anywhere}
+.roster-stint>ul {padding:0;margin:0;list-style:none}
+.roster-event {display:flex;align-items:baseline;gap:.7rem;font-size:.8rem;padding:.14rem 0;color:var(--ink)}
+.roster-event>span {width:8.3em;flex-shrink:0;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.roster-event b {font-weight:550}
+.roster-season>summary:focus-visible {outline:2px solid var(--gold);outline-offset:-2px}
+@media(max-width:850px){#tab-players .player-history-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:475px){#tab-players .player-history-record>summary{gap:.5rem}.roster-stint{padding-left:.65rem}}

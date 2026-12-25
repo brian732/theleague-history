@@ -53,16 +53,42 @@
     }).join('')||'<p>No completed trade packages are available for this player.</p>'}</div>`;
   }
   function timelineMarkup(player){
-    const rows=PlayerHistoryModel.timeline(player,archive.updatedAt);
-    return `<div class="player-history-detail"><p class="tiny player-timeline-note">Oldest to newest. Dated moves use completion time. Weekly snapshots show observed rosters; their order within a week can be uncertain.</p><ol class="player-timeline">${rows.map(row=>{
-      const when=row.date?date(row.date):row.weekStart?`${row.year} · ${row.weekStart===row.weekEnd?'Week '+row.weekStart:'Weeks '+row.weekStart+'–'+row.weekEnd}`:row.period?`${row.year} · ${row.source==='ESPN'?'ESPN period':'Week'} ${row.period}`:String(row.year);
-      let team;
-      if(row.kind==='Traded'){
-        const from=owner(row.fromOwnerId),to=owner(row.toOwnerId);
-        team=`<span>${escape(from.team)} <span aria-label="to">→</span> ${escape(to.team)}</span><span class="oname">${escape(from.name)} → ${escape(to.name)}</span>`;
-      }else{const o=owner(row.ownerId);team=`<span>${escape(o.team)}</span><span class="oname">${escape(o.name)}</span>`;}
-      return `<li><div class="player-timeline-when">${escape(when)}<span class="pill gray">${escape(row.source)}</span></div><div><b class="${row.kind==='Traded'?'player-trade-label':''}">${escape(row.kind)}</b><div class="player-timeline-team">${team}</div>${row.kind==='Traded'&&archive.deals?.[row.dealId]?`<details class="player-history-events"><summary>View full deal</summary>${dealSidesMarkup(archive.deals[row.dealId],player)}</details>`:''}</div></li>`;
-    }).join('')}</ol></div>`;
+    const seasons = [];
+    for (const row of PlayerHistoryModel.timeline(player,archive.updatedAt)) {
+      let season = seasons.at(-1);
+      if (!season || season.year !== row.year || season.source !== row.source) {
+        season = {year:row.year, source:row.source, groups:[]};
+        seasons.push(season);
+      }
+      let group = season.groups.at(-1);
+      if (row.kind === 'Traded' || !group || group.trade || group.ownerId !== row.ownerId) {
+        group = {ownerId:row.ownerId, trade:row.kind === 'Traded', rows:[]};
+        season.groups.push(group);
+      }
+      group.rows.push(row);
+    }
+
+    function eventLine(row){
+      let when = 'Date unavailable';
+      if (row.date) when = date(row.date).replace(/, \d{4}$/, '');
+      else if (row.weekStart) when = row.weekStart === row.weekEnd ? 'Week '+row.weekStart : 'Weeks '+row.weekStart+'–'+row.weekEnd;
+      else if (row.period) when = (row.source === 'ESPN' ? 'Scoring period ' : 'Week ')+row.period;
+      const deal = row.kind === 'Traded' && archive.deals?.[row.dealId];
+      return `<li><div class="roster-event"><span>${escape(when)}</span><b>${escape(row.kind)}</b></div>
+        ${deal ? '<details class="player-history-events"><summary>View full deal</summary>'+dealSidesMarkup(deal,player)+'</details>' : ''}</li>`;
+    }
+    function groupMarkup(group){
+      const first = group.rows[0];
+      const to = owner(group.trade ? first.toOwnerId : group.ownerId);
+      const from = group.trade ? owner(first.fromOwnerId) : null;
+      const heading = from ? from.name+' → '+to.name : to.name;
+      const teams = from ? from.team+' → '+to.team : to.team;
+      return `<div class="roster-stint"><h5>${escape(heading)}</h5><p>${escape(teams)}</p>
+        <ul>${group.rows.map(eventLine).join('')}</ul></div>`;
+    }
+    return `<div class="player-history-detail roster-timeline">${seasons.map((s,i) => `
+      <details class="roster-season"${i===0?' open':''}><summary><strong>${s.year}</strong>
+      <span>${escape(s.source)}</span></summary><div class="roster-season-events">${s.groups.map(groupMarkup).join('')}</div></details>`).join('')}</div>`;
   }
   function detailMarkup(player){if(find('playerHistorySort').value==='trades')return tradeMarkup(player);return find('playerHistoryView').value==='timeline'?timelineMarkup(player):historyMarkup(player);}
   function results(){
@@ -70,13 +96,14 @@
     const query=find('playerHistorySearch').value.trim().toLocaleLowerCase(),pos=find('playerHistoryPosition').value,sort=find('playerHistorySort').value;
     find('playerHistoryView').closest('label').hidden=sort==='trades';
     find('playerHistoryView').disabled=sort==='trades';
+    find('playerTradeCaveat').hidden=sort!=='trades';
     find('playerHistoryTitle').textContent=sort==='trades'?'Most Traded Players':'Player Roster History';
     const ordered=PlayerHistoryModel.sorted(archive.players,sort),metric=sort==='trades'?'tradeCount':'teamCount';
     const players=ordered.filter(p=>(!query||p.name.toLocaleLowerCase().includes(query))&&(pos==='all'||p.position===pos));
     const ranks=new Map();ordered.forEach((p,i)=>{if(!ranks.has(p[metric]||0))ranks.set(p[metric]||0,i+1);});
-    find('playerHistoryResults').textContent=`${players.length} player${players.length===1?'':'s'}${sort==='trades'?' with completed trades':''}${players.length>limit?` · showing ${limit}`:''} · ranked by ${sort==='trades'?'recorded trades':'distinct teams'}, most to least`;
+    find('playerHistoryResults').textContent=`${players.length} player${players.length===1?'':'s'}${sort==='trades'?' with completed trades':''}${players.length>limit?` · showing ${limit}`:''}`;
     const list=find('playerHistoryList'),opened=new Set([...list.querySelectorAll('.player-history-record[open]')].map(d=>d.dataset.playerId));
-    list.innerHTML=players.slice(0,limit).map(p=>`<details class="player-history-record" data-player-id="${escape(p.id)}"><summary><span class="player-history-rank">${ranks.get(p[metric]||0)}</span><span class="player-history-name">${escape(p.name)}<span>${escape(position(p.position))} · ${[...new Set((sort==='trades'?p.trades:p.history).map(h=>h.year))].sort((a,b)=>a-b).join(', ')}</span></span><span class="player-history-count"><b>${sort==='trades'?(p.tradeCount||0):p.teamCount}</b> ${sort==='trades'?((p.tradeCount||0)===1?'recorded trade':'recorded trades'):'teams'}<span>${sort==='trades'?'Completed trades only':(p.tradeCount||0)+((p.tradeCount||0)===1?' recorded trade':' recorded trades')}</span></span><span class="player-history-chevron" aria-hidden="true">+</span></summary><div class="player-history-body"></div></details>`).join('')||'<p class="loading">No players match these filters. Only players rostered by at least three league teams are included.</p>';
+    list.innerHTML=players.slice(0,limit).map(p=>`<details class="player-history-record" data-player-id="${escape(p.id)}"><summary><span class="player-history-rank">${ranks.get(p[metric]||0)}</span><span class="player-history-name">${escape(p.name)}<span>${escape(position(p.position))}</span></span><span class="player-history-count"><b>${sort==='trades'?(p.tradeCount||0):p.teamCount}</b> ${sort==='trades'?((p.tradeCount||0)===1?'recorded trade':'recorded trades'):'teams'}</span><span class="player-history-chevron" aria-hidden="true">+</span></summary><div class="player-history-body"></div></details>`).join('')||'<p class="loading">No players match these filters. Only players rostered by at least three league teams are included.</p>';
     list.querySelectorAll('.player-history-record').forEach((detail,i)=>{
       const render=()=>{if(detail.open&&!detail.dataset.loaded){detail.querySelector('.player-history-body').innerHTML=detailMarkup(players[i]);detail.dataset.loaded='true';}};
       detail.addEventListener('toggle',render);if(opened.has(detail.dataset.playerId)){detail.open=true;render();}

@@ -751,13 +751,23 @@ function initTabs() {
   const go = name => {
     if (nav.classList.contains('menu-open')) toggle.focus();
     setMenu(false);
+    const section = name === 'awards-history' ? 'records' : name;
+    if (section === 'records') {
+      $('#recordsPanel').hidden = name !== 'records';
+      $('#awardsPanel').hidden = name !== 'awards-history';
+      $$('#recordViews button').forEach(button => {
+        const active = button.dataset.recordRoute === name;
+        button.setAttribute('aria-pressed', String(active));
+        button.classList.toggle('active', active);
+      });
+    }
     $$('#tabs button').forEach(button => {
-      const current = button.dataset.tab === name;
+      const current = button.dataset.tab === section;
       button.classList.toggle('active', current);
       if (current) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
-    $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
+    $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + section));
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
     window.scrollTo({ top: 0, behavior: 'instant' });
     if(name==='players' && typeof window.loadPlayerHistory==='function') window.loadPlayerHistory();
@@ -767,13 +777,17 @@ function initTabs() {
     const b = e.target.closest('button[data-tab]');
     if (b) go(b.dataset.tab);
   });
+  $('#recordViews').addEventListener('click', event => {
+    const button = event.target.closest('[data-record-route]');
+    if (button) go(button.dataset.recordRoute);
+  });
   window.switchLeagueTab = go;
   const h = location.hash.slice(1);
-  if (h && $('#tab-' + h)) go(h);
+  if (h === 'awards-history' || (h && $('#tab-' + h))) go(h);
   else nav.querySelector('.active')?.setAttribute('aria-current','page');
   window.addEventListener('hashchange', () => {
     const n = location.hash.slice(1);
-    if (n && $('#tab-' + n)) go(n);
+    if (n === 'awards-history' || (n && $('#tab-' + n))) go(n);
   });
 }
 
