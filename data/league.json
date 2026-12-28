@@ -367,7 +367,7 @@
         { "award": "Most Improved / Comeback Player of the Year", "winner": "Chris Olave", "detail": "Pain." },
         { "award": "Rookie of the Year", "winner": "Tetairoa McMillan", "detail": "PanFam" },
         { "award": "Waiver Wire Pickup of the Year", "winner": "Rico Dowdle", "detail": "PanFam" },
-        { "award": "Worst Keeper (new award in 2025)", "winner": "Joe Mixon" },
+        { "award": "Worst Keeper", "winner": "Joe Mixon", "detail": "New award in 2025." },
         { "award": "MVP", "winner": "Jaxon Smith-Njigba", "detail": "Pain." }
       ],
       "meeting": {
@@ -392,7 +392,22 @@
       "sleeperLeagueId": "1312965631825428480",
       "notableEvents": "Brian defeats Sean in the 2026 commissioner election. Toilet Bowl terminated.",
       "recap": "Season in progress — live standings above update automatically from Sleeper.",
-      "awards": [],
+      "awards": [
+        { "award": "Game of the Year", "winner": "Danny Pedretti vs. Sean Gilhooly", "detail": "Week 10: Danny won 134.00–132.62 after the Zay Flowers fumble. Unanimous, 10 of 10 votes." },
+        { "award": "Fleece of the Year", "winner": "Brian Pedretti’s trade with Guha Sundaram", "detail": "Brian received a 2027 first-round pick. Guha received Davante Adams, a 2028 second and a 2027 fifth. 6 of 10 votes." },
+        { "award": "Most Privileged", "winner": "Jerry Markatos", "detail": "8 of 10 votes." },
+        { "award": "Most Unlucky", "winner": "Jonathan Pan and Sean Gilhooly (tied)", "detail": "3 of 10 votes each." },
+        { "award": "Most with the Least", "winner": "Matt Lifshitz", "detail": "6 of 11 votes." },
+        { "award": "Comeback GM of the Year", "winner": "2026 Super Bowl champion", "detail": "8 of 10 voted to award it to whoever wins the league championship." },
+        { "award": "GM of the Year", "winner": "Andrew Fielding", "detail": "5 of 10 votes." },
+        { "award": "Biggest Bust", "winner": "Jeremiyah Love", "detail": "First overall pick. 5 of 9 votes." },
+        { "award": "Steal of the Draft", "winner": "Chuba Hubbard", "detail": "Fourth-round pick. 8 of 9 votes." },
+        { "award": "Most Improved / Comeback Player of the Year", "winner": "Matthew Golden", "detail": "8 of 10 votes." },
+        { "award": "Rookie of the Year", "winner": "Carnell Tate", "detail": "9 of 10 votes." },
+        { "award": "Waiver Wire Pickup of the Year", "winner": "Jordan Love", "detail": "6 of 11 votes, ahead of Emmett Johnson with 5." },
+        { "award": "Worst Keeper", "winner": "Brian Thomas Jr.", "detail": "8 of 9 votes." },
+        { "award": "MVP", "winner": "Jahmyr Gibbs", "detail": "8 of 10 votes." }
+      ],
       "ruleChanges": []
     }
   ],
